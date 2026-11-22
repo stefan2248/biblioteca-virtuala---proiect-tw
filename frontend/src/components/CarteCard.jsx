@@ -1,15 +1,18 @@
 
+import { Link } from "react-router-dom";
+import styles from "./CarteCard.module.css";
+
 const ETICHETE_FORMAT = {
   fizica: "fizica",
   digital: "digital",
-  audiobook: "audiobook"
+  audiobook: "audiobook",
 };
 
 export default function CarteCard({ carte, onToggle, onDelete }) {
-  let clasaCard = "item-card";
+  let clasaCard = styles.card;
 
   if (carte.read) {
-    clasaCard = "item-card done";
+    clasaCard = `${styles.card} ${styles.done}`;
   }
 
   let clasaBadge = "badge badge-" + carte.format;
@@ -24,22 +27,31 @@ export default function CarteCard({ carte, onToggle, onDelete }) {
       data-testid="item"
       data-id={carte.id}
     >
-      <label className="item-main">
+      <div className={styles.main}>
         <input
           type="checkbox"
           checked={carte.read}
           onChange={() => onToggle(carte.id)}
+          aria-label={`Marcheaza ${carte.title}`}
           data-testid="item-toggle"
         />
+
         <div>
-          <h3 data-testid="item-title">{carte.title}</h3>
+          <Link
+            to={`/carti/${carte.id}`}
+            className={styles.title}
+            data-testid="item-link"
+          >
+            {carte.title}
+          </Link>
+
           <span className={clasaBadge}>
             {ETICHETE_FORMAT[carte.format]}
           </span>
         </div>
-      </label>
+      </div>
 
-      <span className="status">
+      <span className={styles.status}>
         {carte.read ? "Citita" : "Necitita"}
       </span>
 

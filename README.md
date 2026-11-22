@@ -113,6 +113,42 @@ The application communicates with the json-server API through `api.js`.
 - [x] Disabling the submit button during saving
 - [x] Checking data-testid attributes
 
+## Stage 8: Routing and component styling
+
+The application now uses React Router for navigation and CSS Modules for component styling.
+
+### Routes
+
+| Route | Description |
+| --- | --- |
+| `/` | Book list and add-book form |
+| `/carti/:id` | Details of a selected book |
+| `/despre` | About page |
+| `*` | Not Found page (404) |
+
+### Implemented features
+
+- Added React Router and BrowserRouter.
+- Created a shared Layout with navigation and theme switching.
+- Added a book details page using useParams.
+- Made book titles clickable using Link.
+- Added fetchCarte(id) to retrieve individual books.
+- Added loading and error handling.
+- Added a Not Found page for unknown routes.
+- Moved component styles into CSS Modules.
+- Kept global styles in index.css.
+- Preserved existing functionality and data-testid attributes.
+
+### Stage 8 testing
+
+- [x] Navigation between pages.
+- [x] Opening a book details page.
+- [x] Handling a nonexistent book ID.
+- [x] Displaying the 404 page.
+- [x] Light and dark theme.
+- [x] npm run build successful.
+- [x] npm run lint successful.
+
 ## Status
 
 - [x] Stage 1: static mockup
@@ -122,3 +158,4 @@ The application communicates with the json-server API through `api.js`.
 - [x] Stage 5: State and events
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
+- [x] Stage 8: Routing and component styling

@@ -3,7 +3,7 @@
     {
       "id": 1,
       "title": "Ion",
-      "read": false,
+      "read": true,
       "format": "fizica"
     },
     {

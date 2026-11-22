@@ -18,6 +18,10 @@ export function fetchCarti() {
   return request("/carti");
 }
 
+export function fetchCarte(id) {
+  return request(`/carti/${id}`);
+}
+
 export function createCarte(carte) {
   return request("/carti", {
     method: "POST",

@@ -1,5 +1,6 @@
 
 import CarteCard from "./CarteCard.jsx";
+import styles from "./CarteList.module.css";
 
 export default function CarteList({ carti, onToggle, onDelete }) {
   if (carti.length === 0) {
@@ -11,7 +12,7 @@ export default function CarteList({ carti, onToggle, onDelete }) {
   }
 
   return (
-    <ul className="item-list">
+    <ul className={styles.list}>
       {carti.map((carte) => (
         <CarteCard
           key={carte.id}

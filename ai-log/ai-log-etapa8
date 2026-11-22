@@ -1,0 +1,22 @@
+# Stage 8 - AI Usage Log
+
+## Tool used
+ChatGPT
+
+## Key requests
+- Help with implementing React Router.
+- Guidance for creating the Layout component.
+- Help with creating the book details page.
+- Guidance for using CSS Modules.
+- Help with testing navigation and handling errors.
+- Assistance with updating the README.
+
+## Verification
+- Tested navigation between pages.
+- Tested book details and nonexistent book IDs.
+- Tested the Not Found page.
+- Ran npm run build successfully.
+- Ran npm run lint successfully.
+
+## Notes
+The implementation was tested locally.

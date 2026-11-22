@@ -1,0 +1,62 @@
+
+.card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+}
+
+.card:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.main {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.main input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.title {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.title:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.done .title {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.status {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .card {
+        flex-wrap: wrap;
+    }
+}

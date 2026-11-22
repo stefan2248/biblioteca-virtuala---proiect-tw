@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import styles from "./CarteForm.module.css";
 
 const FORMATE = [
   { value: "fizica", label: "Fizica" },
@@ -52,21 +53,30 @@ export default function CarteForm({ onAdd }) {
   }
 
   return (
-    <form className="task-form" onSubmit={handleSubmit} noValidate data-testid="form">
-      <label>
+    <form
+      className={styles.form}
+      onSubmit={handleSubmit}
+      noValidate
+      data-testid="form"
+    >
+      <label className={styles.field}>
         Titlu
         <input
           type="text"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            if (eroare) setEroare("");
+          }}
           placeholder="Ex: Ion"
           maxLength={100}
           aria-invalid={Boolean(eroare)}
+          className={eroare ? styles.invalid : ""}
           data-testid="form-title"
         />
       </label>
 
-      <label>
+      <label className={styles.field}>
         Format
         <select
           value={format}
@@ -87,7 +97,12 @@ export default function CarteForm({ onAdd }) {
         </p>
       )}
 
-      <button type="submit" disabled={trimite} data-testid="form-submit">
+      <button
+        type="submit"
+        className={styles.submit}
+        disabled={trimite}
+        data-testid="form-submit"
+      >
         {trimite ? "Se salveaza..." : "Adauga cartea"}
       </button>
     </form>
