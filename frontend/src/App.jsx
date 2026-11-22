@@ -1,7 +1,13 @@
 
 import { useEffect, useState } from "react";
 import CarteList from "./components/CarteList.jsx";
-import { fetchCarti } from "./api.js";
+import CarteForm from "./components/CarteForm.jsx";
+import {
+  fetchCarti,
+  createCarte,
+  updateCarte,
+  deleteCarte,
+} from "./api.js";
 
 function temaInitiala() {
   if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
@@ -47,6 +53,11 @@ export default function App() {
     };
   }, []);
 
+  async function handleAdd(carte) {
+    const creata = await createCarte(carte);
+    setCarti((prev) => [...prev, creata]);
+  }
+
   function handleTema() {
     let noua;
 
@@ -60,22 +71,37 @@ export default function App() {
     document.documentElement.dataset.theme = noua;
   }
 
-  function handleToggleCitita(id) {
-    setCarti((prev) =>
-      prev.map((t) => {
-        if (t.id === id) {
-          return { ...t, read: !t.read };
-        }
-        return t;
-      })
-    );
+  async function handleToggleCitita(id) {
+    const carte = carti.find((c) => c.id === id);
+
+    try {
+      const actualizata = await updateCarte(id, {
+        read: !carte.read,
+      });
+
+      setCarti((prev) =>
+        prev.map((c) => {
+          if (c.id === id) {
+            return actualizata;
+          }
+          return c;
+        })
+      );
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
-  function handleDelete(id) {
-    setCarti((prev) => prev.filter((t) => t.id !== id));
+  async function handleDelete(id) {
+    try {
+      await deleteCarte(id);
+      setCarti((prev) => prev.filter((c) => c.id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
-  const necitite = carti.filter((t) => !t.read).length;
+  const necitite = carti.filter((c) => !c.read).length;
 
   return (
     <>
@@ -94,20 +120,26 @@ export default function App() {
 
       <main className="container">
         <section className="panel">
+          <h2>Adauga carte</h2>
+          <CarteForm onAdd={handleAdd} />
+        </section>
+
+        <section className="panel">
           <h2>Cartile mele</h2>
 
           {loading && (
-            <p className="info">Se incarca biblioteca...</p>
-          )}
-
-          {error && (
-            <p className="error">
-              Nu am putut incarca datele: {error}.
-              Ruleaza <code>npm run api</code>?
+            <p className="info" data-testid="loading">
+              Se incarca biblioteca...
             </p>
           )}
 
-          {!loading && !error && (
+          {error && (
+            <p className="error" data-testid="error">
+              {error}
+            </p>
+          )}
+
+          {!loading && (
             <CarteList
               carti={carti}
               onToggle={handleToggleCitita}

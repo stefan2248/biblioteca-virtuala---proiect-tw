@@ -19,15 +19,20 @@ export default function CarteCard({ carte, onToggle, onDelete }) {
   }
 
   return (
-    <li className={clasaCard}>
+    <li
+      className={clasaCard}
+      data-testid="item"
+      data-id={carte.id}
+    >
       <label className="item-main">
         <input
           type="checkbox"
           checked={carte.read}
           onChange={() => onToggle(carte.id)}
+          data-testid="item-toggle"
         />
         <div>
-          <h3>{carte.title}</h3>
+          <h3 data-testid="item-title">{carte.title}</h3>
           <span className={clasaBadge}>
             {ETICHETE_FORMAT[carte.format]}
           </span>
@@ -42,6 +47,7 @@ export default function CarteCard({ carte, onToggle, onDelete }) {
         className="btn-danger"
         onClick={() => onDelete(carte.id)}
         aria-label={`Sterge ${carte.title}`}
+        data-testid="item-delete"
       >
         Sterge
       </button>

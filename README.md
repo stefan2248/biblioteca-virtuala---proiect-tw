@@ -85,6 +85,34 @@ npm run dev
 
 The API runs at `http://localhost:3001/carti` and the React application at `http://localhost:5173`.
 
+## Stage 7: Form and validation
+
+The application now includes a form for adding new books.
+
+Implemented features:
+- Add books using a controlled React form.
+- Validate the title (required, maximum 100 characters).
+- Select the book format: fizica, digital or audiobook.
+- Display validation and API errors without using alerts.
+- Disable the submit button while saving.
+- Save new books using POST requests.
+- Update reading status using PATCH requests.
+- Delete books using DELETE requests.
+- Keep all changes after refreshing the page.
+- Use `data-testid` attributes for automated testing.
+
+The application communicates with the json-server API through `api.js`.
+
+### Stage 7 testing
+
+- [x] Form validation
+- [x] Adding books and saving changes
+- [x] Updating reading status
+- [x] Deleting books
+- [x] Handling API errors
+- [x] Disabling the submit button during saving
+- [x] Checking data-testid attributes
+
 ## Status
 
 - [x] Stage 1: static mockup
@@ -92,6 +120,5 @@ The API runs at `http://localhost:3001/carti` and the React application at `http
 - [x] Stage 3: Vite and React project
 - [x] Stage 4: React components
 - [x] Stage 5: State and events
-- [x] Stage 5: local state and events
 - [x] Stage 6: data from a mock API
-- [ ] Stage 7: form and validation
+- [x] Stage 7: form and validation

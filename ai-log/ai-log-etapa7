@@ -1,0 +1,25 @@
+# Stage 7 – Form and Validation
+
+## AI Tool Used
+
+ChatGPT
+
+## Key Requests
+
+- Understanding the requirements for Stage 7.
+- Implementing a React form for adding new books.
+- Validating form fields and displaying error messages.
+- Integrating POST, PATCH and DELETE operations with the API.
+- Improving the appearance of the form and buttons.
+- Testing the application's functionality.
+- Updating the README.md documentation.
+
+## Verification
+
+The application's functionality was tested manually in the browser, including:
+
+- Data persistence after refreshing the page.
+- Form validation and error handling.
+- API error handling when the server is unavailable.
+- Disabling the submit button while saving.
+- Checking the required `data-testid` attributes.

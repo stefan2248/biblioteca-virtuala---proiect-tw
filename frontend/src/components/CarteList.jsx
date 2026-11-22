@@ -3,7 +3,11 @@ import CarteCard from "./CarteCard.jsx";
 
 export default function CarteList({ carti, onToggle, onDelete }) {
   if (carti.length === 0) {
-    return <p className="empty">Nu exista nicio carte.</p>;
+    return (
+      <p className="empty" data-testid="empty">
+        Nu exista nicio carte.
+      </p>
+    );
   }
 
   return (

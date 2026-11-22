@@ -1,4 +1,3 @@
-
 {
   "carti": [
     {
@@ -16,21 +15,20 @@
     {
       "id": 3,
       "title": "Enigma Otiliei",
-      "read": false,
+      "read": true,
       "format": "audiobook"
     },
     {
-      "id": 4,
       "title": "Baltagul",
+      "format": "fizica",
       "read": false,
-      "format": "fizica"
+      "id": 4
     },
     {
-      "id": 5,
-      "title": "Morometii",
+      "title": "Corupt",
+      "format": "fizica",
       "read": true,
-      "format": "digital"
+      "id": 5
     }
   ]
 }
-    

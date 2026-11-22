@@ -44,7 +44,7 @@ header {
     margin: 24px auto;
     padding: 0 16px;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 2fr;
     gap: 24px;
     align-items: start;
 }
@@ -217,4 +217,129 @@ button:hover {
     border: 1px solid var(--error-border);
     border-radius: 8px;
     padding: 10px 12px;
+}
+
+/* Etapa 7: buton dezactivat in timpul salvarii */
+.task-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Etapa 7: marcarea campului invalid */
+.task-form input[aria-invalid="true"] {
+    border-color: #dc2626;
+}
+
+
+/* Butoane moderne */
+.task-form button,
+.app-header button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.task-form button:hover,
+.app-header button:hover {
+    background: var(--accent-dark);
+    transform: translateY(-2px);
+}
+
+.task-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Butonul de stergere */
+.btn-danger {
+    background: transparent;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.btn-danger:hover {
+    background: #ef4444;
+    color: white;
+}
+
+/* Buton Schimba tema */
+.app-header button {
+    background: #ffffff;
+    color: #5b3fd9;
+    border: 2px solid #ffffff;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.app-header button:hover {
+    background: #ede9fe;
+    color: #4338ca;
+    border-color: #ede9fe;
+    transform: translateY(-2px);
+}
+
+/* Etapa 7: stilizare formular */
+
+.task-form input,
+.task-form select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.task-form input::placeholder {
+    color: var(--muted);
+}
+
+/* Efect cand selectam un camp */
+.task-form input:focus,
+.task-form select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Camp invalid */
+.task-form input[aria-invalid="true"] {
+    border-color: #ef4444;
+}
+
+.task-form input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px var(--error-border);
+}
+
+/* Etichetele formularului */
+.task-form label {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+}
+
+/* Optiunile din lista */
+.task-form select option {
+    background: var(--card);
+    color: var(--text);
 }
