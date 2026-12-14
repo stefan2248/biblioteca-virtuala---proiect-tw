@@ -3,7 +3,7 @@ import { pool } from "../db.js";
 import { parseId, valideazaCarte } from "../validation.js";
 
 const router = Router();
-const DEMO_USER_ID = 1;
+// Regula de proprietate: user_id provine numai din req.user.id, niciodata din client.
 
 // LEFT JOIN pastreaza si cartile fara categorie.
 const SELECT_CARTE = `
@@ -33,7 +33,7 @@ async function loadCarte(req, res) {
     return null;
   }
 
-  const carte = await getCarte(id, DEMO_USER_ID);
+  const carte = await getCarte(id, req.user.id);
 
   if (!carte) {
     res.status(404).json({ error: "Cartea nu exista" });
@@ -46,7 +46,7 @@ async function loadCarte(req, res) {
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_CARTE} WHERE t.user_id = ? ORDER BY t.\`read\` ASC, t.created_at DESC, t.id DESC`,
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapCarte));
 });
@@ -66,9 +66,9 @@ router.post("/", async (req, res) => {
   const [result] = await pool.query(
     `INSERT INTO carti (user_id, categorie_id, title, \`read\`, format)
      VALUES (?, ?, ?, ?, ?)`,
-    [DEMO_USER_ID, date.categorie_id, date.title, date.read, date.format]
+    [req.user.id, date.categorie_id, date.title, date.read, date.format]
   );
-  res.status(201).json(await getCarte(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getCarte(result.insertId, req.user.id));
 });
 
 router.patch("/:id", async (req, res) => {
@@ -91,9 +91,9 @@ router.patch("/:id", async (req, res) => {
   const set = coloane.map((col) => "`" + col + "` = ?").join(", ");
   await pool.query(
     `UPDATE carti SET ${set} WHERE id = ? AND user_id = ?`,
-    [...coloane.map((col) => date[col]), carte.id, DEMO_USER_ID]
+    [...coloane.map((col) => date[col]), carte.id, req.user.id]
   );
-  res.json(await getCarte(carte.id, DEMO_USER_ID));
+  res.json(await getCarte(carte.id, req.user.id));
 });
 
 router.delete("/:id", async (req, res) => {
@@ -102,7 +102,7 @@ router.delete("/:id", async (req, res) => {
 
   await pool.query("DELETE FROM carti WHERE id = ? AND user_id = ?", [
     carte.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
   res.status(204).end();
 });

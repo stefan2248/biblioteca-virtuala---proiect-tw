@@ -1,4 +1,4 @@
--- Biblioteca Virtuala, Etapa 10. Se executa automat pe un volum nou.
+-- Biblioteca Virtuala, Etapa 11. Se executa automat pe un volum nou.
 SET NAMES utf8mb4;
 
 CREATE DATABASE IF NOT EXISTS biblioteca_virtuala
@@ -40,12 +40,14 @@ CREATE TABLE carti (
 
 INSERT INTO categorii (nume) VALUES ('fictiune'), ('stiinta'), ('biografie');
 
--- Utilizator demo fix; autentificarea apartine Etapei 11.
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@biblioteca.local', 'not-set-until-s11');
+-- Conturi demo: parola123, salvata ca hash bcrypt cu cost 10.
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@biblioteca.local', '$2b$10$wRZnamcUuA2DaxaqhAx5vuymv2HI4hh69l3Cn6S3CCb1QbrDukYZi'),
+  (2, 'Bogdan Demo', 'bogdan@biblioteca.local', '$2b$10$wRZnamcUuA2DaxaqhAx5vuymv2HI4hh69l3Cn6S3CCb1QbrDukYZi');
 
 INSERT INTO carti (user_id, categorie_id, title, `read`, format) VALUES
   (1, 1, 'Ion', FALSE, 'fizica'),
   (1, 1, 'Moara cu Noroc', TRUE, 'digital'),
   (1, 1, 'Enigma Otiliei', FALSE, 'audiobook'),
-  (1, NULL, 'Baltagul', FALSE, 'fizica');
+  (2, 2, 'O scurta istorie a timpului', FALSE, 'fizica'),
+  (2, 3, 'Steve Jobs', FALSE, 'digital');

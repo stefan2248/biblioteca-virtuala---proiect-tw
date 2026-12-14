@@ -73,3 +73,16 @@
     color: var(--muted);
     padding: 20px;
 }
+
+/* Etapa 11: utilizatorul curent si iesirea din cont. */
+.user { padding: 0 8px; font-weight: 600; align-self: center; }
+.logout {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    color: #fff;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font: inherit;
+    cursor: pointer;
+}
+.logout:hover { background: rgba(255, 255, 255, 0.15); }

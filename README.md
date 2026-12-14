@@ -415,6 +415,39 @@ publication by the owner. The references below are pinned to implementation comm
 | S10-R8 | README Stage 10 and AI log completed | [Stage 10 README](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/README.md#L315-L398); [AI log](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/ai-log/etapa-10.md#L1-L37) | Read the implementation notes, actual verification results and startup instructions. |
 | S10-R9 | Stage 10 commit pushed to GitHub | [Implementation commit, pending publication](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/commit/2d55ae3b76d220dd380aa992e0d9010b22fe82bc) | Pending: the owner publishes the local commits. No push was performed by Codex. |
 
+## Stage 11: authentication
+
+Registration, login and logout use bcrypt password hashes (cost 10) and JWT tokens
+with a default two-hour lifetime. `/carti` requires `Authorization: Bearer <token>`;
+every book query uses `req.user.id`. Another user's book returns 404 for GET,
+PATCH and DELETE. Incoming `user_id` is ignored.
+
+| Demo account | Email | Password |
+| --- | --- | --- |
+| Ana Demo | ana@biblioteca.local | parola123 |
+| Bogdan Demo | bogdan@biblioteca.local | parola123 |
+
+A fresh database gives Ana three books and Bogdan two different books. Existing
+local books and their changes were preserved when updating the demo accounts.
+Registration creates an empty personal library. Categories remain shared.
+
+`backend/.env` requires a random `JWT_SECRET` of at least 32 characters and
+`JWT_EXPIRES_IN=2h`. The value in `.env.example` is public and intended for tests.
+Generate the local secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+The server refuses a missing or short secret. Local secrets are ignored by Git.
+
+`AuthProvider` restores the session through `/auth/me`; private routes redirect
+to `/login` and retain the requested page. Logout or a protected-route 401 clears
+the session. Tokens are stored in localStorage for this coursework, as in the guide.
+Existing book components, test IDs, colors and the theme switch are preserved.
+
+Verified locally: 45 API/security checks, 12 authentication browser scenarios,
+12 authenticated CRUD scenarios, frontend lint and production build. Checks cover
+bcrypt storage, matching wrong-login errors, token expiry/signatures, owner isolation,
+registration, reload, logout, automatic logout and return to the requested page.
+AI log: [ai-log/etapa-11.md](ai-log/etapa-11.md).
+GitHub publication remains a manual step for the owner.
+
 ## Status
 
 - [x] Stage 1: static mockup
@@ -429,4 +462,6 @@ publication by the owner. The references below are pinned to implementation comm
 - [ ] Stage 9: publish commits on GitHub (owner)
 - [x] Stage 10: MariaDB and full CRUD (implemented and tested locally)
 - [ ] Stage 10: publish commits on GitHub (owner)
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT (implemented and tested locally)
+- [ ] Stage 11: publish commits on GitHub (owner)
+- [ ] Stage 12: Docker Compose

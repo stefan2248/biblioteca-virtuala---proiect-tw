@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import cartiRouter from "./routes/carti.js";
 import categoriiRouter from "./routes/categorii.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -13,7 +15,8 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/carti", cartiRouter);
+app.use("/auth", authRouter);
+app.use("/carti", requireAuth, cartiRouter);
 app.use("/categorii", categoriiRouter);
 
 app.use((req, res) => {
