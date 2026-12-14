@@ -397,6 +397,24 @@ AI assistance is recorded in [ai-log/etapa-10.md](ai-log/etapa-10.md).
 The test database was initialized specifically for this stage; the reset was run
 only after confirming it contained seed rows and the disposable test book.
 
+### Stage 10 checklist
+
+S10-R1 through S10-R8 are verified locally. S10-R9 remains pending manual
+publication by the owner. The references below are pinned to implementation commit
+`2d55ae3b76d220dd380aa992e0d9010b22fe82bc` and become available on GitHub only after it is pushed.
+
+| ID | Requirement | Where (permalink after manual push) | How to check |
+| --- | --- | --- | --- |
+| S10-R1 | Three tables with primary and foreign keys | [schema.sql](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/database/schema.sql#L1-L51) | Verified SHOW TABLES, column types and foreign keys; temporary-row tests confirmed CASCADE and SET NULL behavior. |
+| S10-R2 | Data survives backend and container restarts | [Docker volume](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/docker-compose.yml#L17-L26) | Verified the same book and category through API and browser after Node restart and compose down/up. |
+| S10-R3 | The list shows category names from a JOIN | [LEFT JOIN](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/backend/src/routes/carti.js#L8-L14); [category label](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/frontend/src/components/CarteCard.jsx#L1-L72) | GET /categorii and /carti; names match, and books without a category remain present. |
+| S10-R4 | Add, edit, toggle and delete from the UI | [detail page](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/frontend/src/pages/CarteDetaliuPage.jsx#L1-L151); [reusable form](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/frontend/src/components/CarteForm.jsx#L1-L156) | Verified 12 Chrome scenarios, including edit prefill, cancel, save, category removal, both delete flows and reload. |
+| S10-R5 | Client values never become SQL commands | [queries](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/backend/src/routes/carti.js#L1-L110); [validation whitelist](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/backend/src/validation.js#L1-L59) | Verified SQL-looking titles and Unicode roundtrips; encoded `1 OR 1=1` ID returns 400. Values use placeholders; PATCH columns come only from validated fields. |
+| S10-R6 | .env is ignored and the DB account is not root | [.gitignore](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/.gitignore#L1-L3); [backend config example](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/backend/.env.example#L1-L8); [pool](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/backend/src/db.js#L1-L13) | git check-ignore passes; no .env is tracked. CURRENT_USER() confirms the dedicated biblioteca account. |
+| S10-R7 | Compose starts the DB and volume deletion resets it | [docker-compose.yml](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/docker-compose.yml#L1-L26); [seed data](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/database/schema.sql#L41-L51) | Verified up -d reaches healthy; down -v/up -d restores seed IDs 1-4 and all categories. |
+| S10-R8 | README Stage 10 and AI log completed | [Stage 10 README](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/README.md#L315-L398); [AI log](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/2d55ae3b76d220dd380aa992e0d9010b22fe82bc/ai-log/etapa-10.md#L1-L37) | Read the implementation notes, actual verification results and startup instructions. |
+| S10-R9 | Stage 10 commit pushed to GitHub | [Implementation commit, pending publication](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/commit/2d55ae3b76d220dd380aa992e0d9010b22fe82bc) | Pending: the owner publishes the local commits. No push was performed by Codex. |
+
 ## Status
 
 - [x] Stage 1: static mockup
