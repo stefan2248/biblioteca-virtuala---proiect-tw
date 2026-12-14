@@ -39,12 +39,35 @@ The app now lives in `frontend/`, built with Vite. The data from stage 2
 moved into the main component; the list is still printed raw.
 
 ## How to run
+
+From the repository root, use two separate terminals. Tested with Node.js 24 and npm 11.
+
+Terminal 1 (Express API, port 3001):
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+Terminal 2 (React frontend, port 5173):
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Then open the address printed in the terminal (http://localhost:5173).
+
+Open http://localhost:5173. Stop any old json-server process using port 3001 first.
+`npm start` in `backend/` starts the same API without watch mode. With the committed
+lockfiles, `npm ci` can be used instead of `npm install` in both folders.
+
+Backend settings are documented in `backend/.env.example`: `PORT=3001` and
+`CORS_ORIGIN=http://localhost:5173`. Set environment variables in the terminal to
+override the defaults; `.env` is not loaded automatically. The frontend API URL is
+configured through `VITE_API_URL` in `frontend/.env.example`.
+
+Use `localhost:5173`, since `127.0.0.1:5173` is a different origin for CORS.
 
 ## Stage 4: React components
 
@@ -68,6 +91,10 @@ Implemented features:
 The book list is updated without reloading the page.
 
 ## Stage 6: data from a mock API
+
+Historical stage: the mock API and commands below describe Stage 6. Since Stage 9,
+json-server and `db.json` have been removed. Use the current instructions under
+[How to run](#how-to-run).
 
 The book list is served by json-server from `db.json`. The app fetches the books on load using `useEffect` and displays a loading message or an error message when necessary.
 
@@ -149,6 +176,91 @@ The application now uses React Router for navigation and CSS Modules for compone
 - [x] npm run build successful.
 - [x] npm run lint successful.
 
+## Stage 9: own backend
+
+json-server has been replaced by an Express 5 API in `backend/`. Data is kept in
+memory and resets to the three sample books whenever the backend restarts.
+Refreshing the frontend keeps changes while the same backend process is running.
+Database persistence belongs to Stage 10 and is not implemented here.
+
+Implemented features:
+
+- REST routes organized in `backend/src/routes/carti.js`.
+- Server-side validation of `title` (required, trimmed, maximum 100 characters),
+  `format` (`fizica`, `digital`, `audiobook`) and boolean `read`.
+- Default values: `format: "fizica"` and `read: false` on creation.
+- Partial validation for PATCH and a whitelist that ignores fields such as `id`
+  and `user_id` supplied by the client.
+- Positive integer IDs, 400 for invalid IDs and 404 for missing books.
+- `express.json()`, CORS, `/health`, unknown-route handling and centralized errors.
+- `app.js` separated from `server.js` so importing the application does not open a port.
+- API error messages displayed through `frontend/src/api.js`, with a generic
+  fallback when the error response is not JSON.
+- json-server dependency, the `api` script and `frontend/db.json` removed;
+  both package lockfiles are included.
+- Existing components, styles, routes, `tw.json` and `data-testid` attributes preserved.
+
+### API routes
+
+| Method | Route | Success | Error cases |
+| --- | --- | --- | --- |
+| GET | `/health` | 200, `{ "status": "ok" }` | |
+| GET | `/carti` | 200, book array | |
+| GET | `/carti/:id` | 200, book | 400 invalid ID; 404 missing book |
+| POST | `/carti` | 201, created book | 400 invalid data |
+| PATCH | `/carti/:id` | 200, updated book | 400 invalid ID/data; 404 missing book |
+| DELETE | `/carti/:id` | 204, empty response | 400 invalid ID; 404 missing book |
+
+Errors use `{ "error": "message" }`. Unknown routes return 404. Unexpected server
+errors return 500 with a generic message.
+
+### Manual API checks with curl
+
+Run these commands in PowerShell with a freshly started backend. The first POST
+creates ID 4; use the actual returned ID if books were already added.
+JSON is piped into `curl.exe` to avoid Windows command-line quoting issues.
+
+```powershell
+curl.exe -s -w " => %{http_code}\n" http://localhost:3001/health
+curl.exe -s -w " => %{http_code}\n" http://localhost:3001/carti
+'{"title":"Din curl","format":"fizica"}' | curl.exe -s -w " => %{http_code}\n" -X POST http://localhost:3001/carti -H "Content-Type: application/json" --data-binary '@-'
+curl.exe -s -w " => %{http_code}\n" http://localhost:3001/carti/4
+'{"read":true}' | curl.exe -s -w " => %{http_code}\n" -X PATCH http://localhost:3001/carti/4 -H "Content-Type: application/json" --data-binary '@-'
+'{"title":""}' | curl.exe -s -w " => %{http_code}\n" -X POST http://localhost:3001/carti -H "Content-Type: application/json" --data-binary '@-'
+curl.exe -s -w " => %{http_code}\n" http://localhost:3001/carti/99999
+curl.exe -s -w " => %{http_code}\n" -X DELETE http://localhost:3001/carti/4
+curl.exe -s -w " => %{http_code}\n" http://localhost:3001/carti/4
+curl.exe -s -D - -o NUL -H "Origin: http://localhost:5173" http://localhost:3001/health
+```
+
+Expected codes in order: 200, 200, 201, 200, 200, 400, 404, 204, 404,
+then 200 with `Access-Control-Allow-Origin: http://localhost:5173`.
+
+### Stage 9 verification
+
+- [x] `npm ci` in both folders; `npm run dev` in `backend/`; `/health` returns 200.
+- [x] 57 HTTP checks executed with `curl.exe`: all five REST operations, validation,
+  defaults, field whitelist, malformed JSON, unknown routes, ID errors and CORS preflight.
+- [x] `tw.json` sample accepted by the backend with the existing field names.
+- [x] 10 Chrome browser scenarios against the production frontend at `localhost:5173`:
+  form validation, adding, disabled submit while saving, reading status, unread count,
+  reload, details, deletion, navigation, Not Found page and light/dark theme.
+- [x] Two additional browser scenarios: actual API 400 text reaches the form and
+  a non-JSON 503 response uses the generic HTTP status fallback.
+- [x] Server error text displayed for a nonexistent book; no CORS errors.
+- [x] Importing `app.js` opens no port; the centralized handler returns generic 500
+  errors and preserves 400 messages; PORT/CORS overrides and reset on restart work.
+- [x] README PowerShell curl commands verified (POST, PATCH, invalid POST and DELETE).
+- [x] `npm run lint` and `VITE_API_URL=http://localhost:3001 npm run build` in `frontend/`.
+- [x] No changes to existing UI components, CSS, `tw.json` or test IDs.
+- [x] AI usage recorded in `ai-log/etapa-09.md`.
+- [ ] S9-R7: publish the Stage 9 commits on GitHub (manual step reserved for the owner).
+
+Pre-existing observations, left unchanged: npm audit reports four frontend
+vulnerabilities (three moderate, one critical), and the browser requests a missing
+`favicon.ico` (404). The intentional missing-book test also logs its expected API
+404. No JavaScript exceptions or CORS errors occurred in the browser checks.
+
 ## Status
 
 - [x] Stage 1: static mockup
@@ -159,3 +271,6 @@ The application now uses React Router for navigation and CSS Modules for compone
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: Routing and component styling
+- [x] Stage 9: own backend with Express (implemented and tested locally)
+- [ ] Stage 9: publish commits on GitHub (owner)
+- [ ] Stage 10: MariaDB and full CRUD
