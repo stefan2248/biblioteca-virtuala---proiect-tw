@@ -256,6 +256,23 @@ then 200 with `Access-Control-Allow-Origin: http://localhost:5173`.
 - [x] AI usage recorded in `ai-log/etapa-09.md`.
 - [ ] S9-R7: publish the Stage 9 commits on GitHub (manual step reserved for the owner).
 
+### Stage 9 checklist
+
+S9-R1 through S9-R6 were verified locally. S9-R7 remains pending: the owner
+will publish the commits. The links below are pinned to local implementation
+commit `4cd5ee7a73ad8e27bb1842549de233835019ff0c` and become available on GitHub only after it is pushed.
+No push was performed by Codex.
+
+| ID | Requirement | Where (permalink after manual push) | How to check |
+| --- | --- | --- | --- |
+| S9-R1 | `npm run dev` in `backend/` starts the API on 3001 | [package.json](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/4cd5ee7a73ad8e27bb1842549de233835019ff0c/backend/package.json#L1-L15); [server.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/4cd5ee7a73ad8e27bb1842549de233835019ff0c/backend/src/server.js#L1-L7) | Verified: `npm ci`, `npm run dev`, then GET `/health` returns 200. |
+| S9-R2 | All five REST routes return the correct codes | [routes/carti.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/4cd5ee7a73ad8e27bb1842549de233835019ff0c/backend/src/routes/carti.js#L30-L73) | Verified with curl: GET 200, POST 201, GET by ID 200, PATCH 200, DELETE 204, then GET 404. See the commands above. |
+| S9-R3 | Invalid data returns 400 with a clear message | [validation.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/4cd5ee7a73ad8e27bb1842549de233835019ff0c/backend/src/validation.js#L1-L49) | Verified empty/missing/long titles, invalid formats, non-boolean read, malformed JSON and invalid IDs; errors contain `error`. |
+| S9-R4 | React works with json-server removed | [frontend/package.json](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/4cd5ee7a73ad8e27bb1842549de233835019ff0c/frontend/package.json#L1-L28); [api.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/4cd5ee7a73ad8e27bb1842549de233835019ff0c/frontend/src/api.js#L5-L17) | Verified add, toggle, delete and reload in Chrome against Express; no `api` script, json-server dependency or db.json remains. |
+| S9-R5 | No CORS errors in the browser console | [app.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/4cd5ee7a73ad8e27bb1842549de233835019ff0c/backend/src/app.js#L7-L9) | Verified on `http://localhost:5173`, with curl CORS preflight and browser checks; no CORS errors. |
+| S9-R6 | README Stage 9 section and AI log completed | [README.md](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/4cd5ee7a73ad8e27bb1842549de233835019ff0c/README.md#L179-L262); [AI log](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/4cd5ee7a73ad8e27bb1842549de233835019ff0c/ai-log/etapa-09.md#L1-L61) | Read the Stage 9 documentation and actual verification notes. |
+| S9-R7 | Stage 9 commit pushed to GitHub | [Implementation commit, pending publication](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/commit/4cd5ee7a73ad8e27bb1842549de233835019ff0c) | Pending: the owner publishes the local commits with `git push`. |
+
 Pre-existing observations, left unchanged: npm audit reports four frontend
 vulnerabilities (three moderate, one critical), and the browser requests a missing
 `favicon.ico` (404). The intentional missing-book test also logs its expected API
