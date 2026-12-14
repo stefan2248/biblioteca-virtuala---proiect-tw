@@ -9,14 +9,23 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   process.exit(1);
 }
 
-// Serverul primeste cereri numai dupa verificarea conexiunii cu MariaDB.
-try {
-  await pool.query("SELECT 1");
-  console.log("Conectat la MariaDB");
-} catch (err) {
-  console.error("Nu ma pot conecta la baza de date:", err.message);
+// MariaDB poate avea nevoie de timp suplimentar la prima pornire.
+async function asteaptaDb(incercari = 10, pauzaMs = 3000) {
+  for (let i = 1; i <= incercari; i++) {
+    try {
+      await pool.query("SELECT 1");
+      console.log("Conectat la MariaDB");
+      return;
+    } catch (err) {
+      console.log(`Baza de date indisponibila (${i}/${incercari}): ${err.message}`);
+      await new Promise((r) => setTimeout(r, pauzaMs));
+    }
+  }
+  console.error("Nu ma pot conecta la baza de date.");
   process.exit(1);
 }
+
+await asteaptaDb();
 
 app.listen(PORT, () => {
   console.log(`API pornit pe http://localhost:${PORT}`);

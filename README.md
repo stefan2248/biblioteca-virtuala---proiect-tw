@@ -40,65 +40,34 @@ moved into the main component; the list is still printed raw.
 
 ## How to run
 
-Use Docker Desktop with Linux containers, Node.js 24 and npm 11. Run the following
-commands from the repository root in PowerShell.
-
-First-time database configuration:
+Requires Docker Desktop running Linux containers. Node.js is included in the images.
+From the repository root, on first use:
 
 ```powershell
 Copy-Item .env.example .env
-Copy-Item backend/.env.example backend/.env
 ```
 
-Change the example passwords in the local `.env` files. Keep `DB_USER`,
-`DB_PASSWORD`, `DB_NAME` and `DB_PORT` identical in both files. Local `.env` files
-are ignored by Git. Keep the default database name `biblioteca_virtuala`, which is
-also used by `database/schema.sql`. The application connects as `biblioteca`, not root.
-If the local files already exist, reuse them instead of copying over them.
-
-Start the database from the repository root:
+Change the example passwords and generate a random JWT secret of at least 32 characters.
+Reuse an existing local `.env` instead of overwriting it. Then start the whole application:
 
 ```powershell
-docker compose up -d
-docker compose ps
+docker compose up --build
 ```
 
-Wait until the database is `healthy`, then open two separate terminals.
-
-Terminal 1 (Express API, port 3001):
+App: http://localhost:8080 · API: http://localhost:3001
+Demo login: `ana@biblioteca.local` or `bogdan@biblioteca.local`, password `parola123`.
+The original local collection, including books added during development, belongs to Ana.
 
 ```powershell
-cd backend
-npm ci
-npm run dev
+docker compose up -d       # start in the background without rebuilding
+docker compose ps         # inspect all three services
+docker compose down       # stop, keeping all data
 ```
 
-Terminal 2 (React frontend, port 5173):
-
-```powershell
-cd frontend
-npm ci
-npm run dev
-```
-
-Open http://localhost:5173. Stop any previous backend using port 3001 first.
-`npm start` in `backend/` starts the same API without watch mode. Backend `.env`
-is loaded by dotenv from the working directory, so start the API from `backend/`.
-The frontend API URL is documented in `frontend/.env.example`.
-
-Use `localhost:5173`, since `127.0.0.1:5173` is a different origin for CORS.
-
-Database commands (from the repository root):
-
-```powershell
-docker compose down       # stops the container and preserves the data
-docker compose up -d      # recreates the container using the same volume
-docker compose down -v    # deletes this project's database volume and all its data
-docker compose up -d      # initializes a fresh volume using database/schema.sql
-```
-
-`schema.sql` runs only on an empty volume. Editing the SQL file and restarting the
-container does not change an existing database. Reset only when its data can be discarded.
+`docker compose down -v` deletes this project's database volume and restores seed data
+on the next start. Use it only when the stored data can be discarded. The database port
+is internal to Compose. The API's DB_HOST is `db`; the browser uses `localhost:3001`.
+For local npm development, expose the database port again as described in Stage 10.
 
 ## Stage 4: React components
 
@@ -465,6 +434,31 @@ commit and become available after manual publication. S11-R9 remains pending.
 | S11-R8 | README and AI log completed | [ai-log/etapa-11.md](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/16bab402be42c6befed3d8c7b178c882559a2158/ai-log/etapa-11.md#L1-L25) | Read Stage 11 and the actual verification notes. |
 | S11-R9 | Stage 11 commit published | [local implementation commit](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/commit/16bab402be42c6befed3d8c7b178c882559a2158) | Pending manual publication by the owner. |
 
+## Stage 12: Docker Compose
+
+The complete app starts with `docker compose up --build`: MariaDB 11.4 stores the data,
+Node 22 runs the API, and nginx serves the React production build on port 8080.
+The frontend image uses two build stages and contains no Node runtime. The backend
+runs as the non-root `node` user and waits for a healthy DB, retrying connectivity
+up to ten times at three-second intervals. nginx uses `try_files` for React Router.
+
+VITE_API_URL is a build argument containing the browser-visible API address.
+CORS_ORIGIN follows FRONTEND_PORT. DB_HOST is `db`, and port 3306 is not published.
+Required secrets use Compose variable checks; `.dockerignore` excludes local .env files.
+Both package-lock.json files are tracked and used by npm ci in the image builds.
+
+Verified: 12 authenticated CRUD scenarios and 12 authentication scenarios on nginx,
+non-root backend, nginx configuration, no Node in the final frontend image, required
+secrets, build output, CORS, deep-link refresh, immutable asset caching, delayed DB
+connection recovery and account/book persistence through Compose down/up.
+The existing volume and all user books were preserved. No application UI code was
+changed in Stage 12. The earlier frontend dependency audit findings remain unchanged.
+
+- [ ] S12-R1: final clean-clone startup test (next verification step).
+- [x] S12-R2 through S12-R6: local Docker/runtime checks passed.
+- [x] S12-R7: README and [AI log](ai-log/etapa-12.md) completed.
+- [ ] S12-R8: GitHub publication, handled manually by the owner.
+
 ## Status
 
 - [x] Stage 1: static mockup
@@ -481,4 +475,5 @@ commit and become available after manual publication. S11-R9 remains pending.
 - [ ] Stage 10: publish commits on GitHub (owner)
 - [x] Stage 11: authentication with JWT (implemented and tested locally)
 - [ ] Stage 11: publish commits on GitHub (owner)
-- [ ] Stage 12: Docker Compose
+- [ ] Stage 12: Docker Compose (runtime verified; clean-clone check pending)
+- [ ] Stage 13: final presentation
