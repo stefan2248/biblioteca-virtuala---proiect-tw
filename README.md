@@ -448,6 +448,23 @@ registration, reload, logout, automatic logout and return to the requested page.
 AI log: [ai-log/etapa-11.md](ai-log/etapa-11.md).
 GitHub publication remains a manual step for the owner.
 
+### Stage 11 checklist
+
+S11-R1 through S11-R8 are verified locally. Links are pinned to the local implementation
+commit and become available after manual publication. S11-R9 remains pending.
+
+| ID | Requirement | Where (permalink after push) | How to check |
+| --- | --- | --- | --- |
+| S11-R1 | Register stores only bcrypt hashes | [backend/src/routes/auth.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/16bab402be42c6befed3d8c7b178c882559a2158/backend/src/routes/auth.js#L1-L82) | Verified hash prefix, cost, salt, comparison and public response fields. |
+| S11-R2 | Wrong login returns the same 401 message | [backend/src/routes/auth.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/16bab402be42c6befed3d8c7b178c882559a2158/backend/src/routes/auth.js#L1-L82) | Wrong password and unknown email return identical errors. |
+| S11-R3 | Protected routes reject missing/invalid tokens | [backend/src/middleware/auth.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/16bab402be42c6befed3d8c7b178c882559a2158/backend/src/middleware/auth.js#L1-L18) | Verified missing, malformed, forged and expired tokens. |
+| S11-R4 | Two users see separate lists | [backend/src/routes/carti.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/16bab402be42c6befed3d8c7b178c882559a2158/backend/src/routes/carti.js#L1-L110) | Verified demo and newly registered accounts. |
+| S11-R5 | Other owners receive 404 for GET/PATCH/DELETE | [backend/src/routes/carti.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/16bab402be42c6befed3d8c7b178c882559a2158/backend/src/routes/carti.js#L1-L110) | All three operations verified with a second token. |
+| S11-R6 | Owner comes only from req.user.id | [backend/src/routes/carti.js](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/16bab402be42c6befed3d8c7b178c882559a2158/backend/src/routes/carti.js#L1-L110) | No DEMO_USER_ID or body/query owner is used. |
+| S11-R7 | Reload retains session; logout closes it | [frontend/src/auth/AuthContext.jsx](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/16bab402be42c6befed3d8c7b178c882559a2158/frontend/src/auth/AuthContext.jsx#L1-L50) | Verified reload, logout, automatic logout and private deep links. |
+| S11-R8 | README and AI log completed | [ai-log/etapa-11.md](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/16bab402be42c6befed3d8c7b178c882559a2158/ai-log/etapa-11.md#L1-L25) | Read Stage 11 and the actual verification notes. |
+| S11-R9 | Stage 11 commit published | [local implementation commit](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/commit/16bab402be42c6befed3d8c7b178c882559a2158) | Pending manual publication by the owner. |
+
 ## Status
 
 - [x] Stage 1: static mockup
