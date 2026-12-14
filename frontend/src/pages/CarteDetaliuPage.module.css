@@ -35,3 +35,40 @@
 .fields dd {
     margin: 0;
 }
+
+/* Etapa 10: actiunile paginii de detaliu si anularea editarii. */
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.edit {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.edit:hover {
+    background: var(--accent-dark);
+}
+
+.cancel {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.cancel:hover {
+    background: var(--accent-soft);
+}

@@ -1,58 +1,79 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaCarte } from "../validation.js";
 
 const router = Router();
+const DEMO_USER_ID = 1;
 
-// Etapa 9: datele stau in memorie si se pierd la repornirea serverului.
-let carti = [
-  { id: 1, title: "Ion", read: false, format: "fizica" },
-  { id: 2, title: "Moara cu Noroc", read: true, format: "digital" },
-  { id: 3, title: "Enigma Otiliei", read: false, format: "audiobook" },
-];
-let nextId = 4;
+// LEFT JOIN pastreaza si cartile fara categorie.
+const SELECT_CARTE = `
+  SELECT t.id, t.title, t.\`read\`, t.format, t.categorie_id,
+         c.nume AS categorie_nume, t.created_at
+  FROM carti t
+  LEFT JOIN categorii c ON c.id = t.categorie_id
+`;
 
-function gasesteIndex(req, res) {
+function mapCarte(row) {
+  return { ...row, read: Boolean(row.read) };
+}
+
+async function getCarte(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_CARTE} WHERE t.id = ? AND t.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapCarte(rows[0]) : null;
+}
+
+async function loadCarte(req, res) {
   const id = parseId(req.params.id);
 
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
 
-  const index = carti.findIndex((carte) => carte.id === id);
+  const carte = await getCarte(id, DEMO_USER_ID);
 
-  if (index === -1) {
+  if (!carte) {
     res.status(404).json({ error: "Cartea nu exista" });
+    return null;
   }
 
-  return index;
+  return carte;
 }
 
-router.get("/", (req, res) => {
-  res.json(carti);
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_CARTE} WHERE t.user_id = ? ORDER BY t.\`read\` ASC, t.created_at DESC, t.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapCarte));
 });
 
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(carti[index]);
+router.get("/:id", async (req, res) => {
+  const carte = await loadCarte(req, res);
+  if (carte) res.json(carte);
 });
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaCarte(req.body ?? {});
 
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
 
-  const carte = { id: nextId++, ...date };
-  carti.push(carte);
-  res.status(201).json(carte);
+  const [result] = await pool.query(
+    `INSERT INTO carti (user_id, categorie_id, title, \`read\`, format)
+     VALUES (?, ?, ?, ?, ?)`,
+    [DEMO_USER_ID, date.categorie_id, date.title, date.read, date.format]
+  );
+  res.status(201).json(await getCarte(result.insertId, DEMO_USER_ID));
 });
 
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const carte = await loadCarte(req, res);
+  if (!carte) return;
 
   const { erori, date } = valideazaCarte(req.body ?? {}, { partial: true });
 
@@ -60,15 +81,29 @@ router.patch("/:id", (req, res) => {
     return res.status(400).json({ error: erori.join("; ") });
   }
 
-  carti[index] = { ...carti[index], ...date };
-  res.json(carti[index]);
+  const coloane = Object.keys(date);
+
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+
+  // Numele coloanelor provin numai din lista alba a validarii.
+  const set = coloane.map((col) => "`" + col + "` = ?").join(", ");
+  await pool.query(
+    `UPDATE carti SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), carte.id, DEMO_USER_ID]
+  );
+  res.json(await getCarte(carte.id, DEMO_USER_ID));
 });
 
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.delete("/:id", async (req, res) => {
+  const carte = await loadCarte(req, res);
+  if (!carte) return;
 
-  carti.splice(index, 1);
+  await pool.query("DELETE FROM carti WHERE id = ? AND user_id = ?", [
+    carte.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

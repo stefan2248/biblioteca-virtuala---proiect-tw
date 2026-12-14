@@ -8,9 +8,20 @@ const FORMATE = [
   { value: "audiobook", label: "Audiobook" },
 ];
 
-export default function CarteForm({ onAdd }) {
-  const [title, setTitle] = useState("");
-  const [format, setFormat] = useState("fizica");
+const GOL = { title: "", format: "fizica", categorie_id: null, read: false };
+
+export default function CarteForm({
+  categorii = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adauga cartea",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [title, setTitle] = useState(initial.title);
+  const [format, setFormat] = useState(initial.format);
+  const [categorieId, setCategorieId] = useState(initial.categorie_id);
+  const [read, setRead] = useState(initial.read);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -37,14 +48,19 @@ export default function CarteForm({ onAdd }) {
     setTrimite(true);
 
     try {
-      await onAdd({
+      await onSubmit({
         title: title.trim(),
         format,
-        read: false,
+        categorie_id: categorieId,
+        read,
       });
 
-      setTitle("");
-      setFormat("fizica");
+      if (resetDupaSalvare) {
+        setTitle(GOL.title);
+        setFormat(GOL.format);
+        setCategorieId(GOL.categorie_id);
+        setRead(GOL.read);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -91,6 +107,36 @@ export default function CarteForm({ onAdd }) {
         </select>
       </label>
 
+      <label className={styles.field}>
+        Categorie
+        <select
+          value={categorieId ?? ""}
+          onChange={(e) =>
+            setCategorieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-categorie_id"
+        >
+          <option value="">Fara categorie</option>
+          {categorii.map((categorie) => (
+            <option key={categorie.id} value={categorie.id}>
+              {categorie.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {arataStatus && (
+        <label className={`${styles.field} ${styles.checkbox}`}>
+          <input
+            type="checkbox"
+            checked={read}
+            onChange={(e) => setRead(e.target.checked)}
+            data-testid="form-read"
+          />
+          Citita
+        </label>
+      )}
+
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
@@ -103,7 +149,7 @@ export default function CarteForm({ onAdd }) {
         disabled={trimite}
         data-testid="form-submit"
       >
-        {trimite ? "Se salveaza..." : "Adauga cartea"}
+        {trimite ? "Se salveaza..." : submitLabel}
       </button>
     </form>
   );

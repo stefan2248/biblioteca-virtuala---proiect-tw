@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { fetchCarte } from "../api.js";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import CarteForm from "../components/CarteForm.jsx";
+import { deleteCarte, fetchCarte, fetchCategorii, updateCarte } from "../api.js";
 import styles from "./CarteDetaliuPage.module.css";
 
 const ETICHETE_FORMAT = {
@@ -12,17 +12,21 @@ const ETICHETE_FORMAT = {
 
 export default function CarteDetaliuPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [carte, setCarte] = useState(null);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [editare, setEditare] = useState(false);
 
   useEffect(() => {
     let ignore = false;
 
-    fetchCarte(id)
-      .then((data) => {
+    Promise.all([fetchCarte(id), fetchCategorii()])
+      .then(([dateCarte, dateCategorii]) => {
         if (!ignore) {
-          setCarte(data);
+          setCarte(dateCarte);
+          setCategorii(dateCategorii);
           setError(null);
         }
       })
@@ -42,6 +46,23 @@ export default function CarteDetaliuPage() {
     };
   }, [id]);
 
+  async function handleSave(modificari) {
+    const actualizata = await updateCarte(carte.id, modificari);
+    setCarte(actualizata);
+    setEditare(false);
+  }
+
+  async function handleDelete() {
+    if (!window.confirm(`Stergi "${carte.title}"?`)) return;
+
+    try {
+      await deleteCarte(carte.id);
+      navigate("/");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   if (loading) {
     return (
       <p className="info" data-testid="loading">
@@ -50,7 +71,7 @@ export default function CarteDetaliuPage() {
     );
   }
 
-  if (error || !carte) {
+  if (!carte) {
     return (
       <section className="panel">
         <p className="error" data-testid="error">
@@ -67,24 +88,64 @@ export default function CarteDetaliuPage() {
         Inapoi la biblioteca
       </Link>
 
-      <h2 className={carte.read ? styles.done : undefined} data-testid="detail-title">
-        {carte.title}
-      </h2>
+      {editare ? (
+        <>
+          <h2>Editeaza cartea</h2>
+          <CarteForm
+            categorii={categorii}
+            initial={carte}
+            onSubmit={handleSave}
+            submitLabel="Salveaza"
+            resetDupaSalvare={false}
+            arataStatus
+          />
+          <button type="button" className={styles.cancel} onClick={() => setEditare(false)}>
+            Renunta
+          </button>
+        </>
+      ) : (
+        <>
+          <h2 className={carte.read ? styles.done : undefined} data-testid="detail-title">
+            {carte.title}
+          </h2>
 
-      <dl className={styles.fields}>
-        <dt>Format</dt>
-        <dd>
-          <span className={`badge badge-${carte.format === "digital" ? "digitala" : carte.format}`}>
-            {ETICHETE_FORMAT[carte.format]}
-          </span>
-        </dd>
+          <dl className={styles.fields}>
+            <dt>Format</dt>
+            <dd>
+              <span className={`badge badge-${carte.format === "digital" ? "digitala" : carte.format}`}>
+                {ETICHETE_FORMAT[carte.format]}
+              </span>
+            </dd>
 
-        <dt>Status</dt>
-        <dd>{carte.read ? "Citita" : "Necitita"}</dd>
+            <dt>Categorie</dt>
+            <dd>{carte.categorie_nume ?? "Fara categorie"}</dd>
 
-        <dt>ID</dt>
-        <dd>{carte.id}</dd>
-      </dl>
+            <dt>Status</dt>
+            <dd>{carte.read ? "Citita" : "Necitita"}</dd>
+
+            <dt>Creat la</dt>
+            <dd>{new Date(carte.created_at).toLocaleString("ro-RO")}</dd>
+
+            <dt>ID</dt>
+            <dd>{carte.id}</dd>
+          </dl>
+
+          {error && (
+            <p className="error" data-testid="error">
+              {error}
+            </p>
+          )}
+
+          <div className={styles.actions}>
+            <button type="button" className={styles.edit} onClick={() => setEditare(true)} data-testid="detail-edit">
+              Editeaza
+            </button>
+            <button type="button" className="btn-danger" onClick={handleDelete} data-testid="detail-delete">
+              Sterge
+            </button>
+          </div>
+        </>
+      )}
     </section>
   );
 }

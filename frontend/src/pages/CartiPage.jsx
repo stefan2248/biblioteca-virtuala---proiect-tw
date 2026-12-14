@@ -4,6 +4,7 @@ import CarteList from "../components/CarteList.jsx";
 import CarteForm from "../components/CarteForm.jsx";
 import {
   fetchCarti,
+  fetchCategorii,
   createCarte,
   updateCarte,
   deleteCarte,
@@ -12,6 +13,7 @@ import styles from "./CartiPage.module.css";
 
 export default function CartiPage() {
   const [carti, setCarti] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -20,10 +22,14 @@ export default function CartiPage() {
 
     async function load() {
       try {
-        const data = await fetchCarti();
+        const [data, dateCategorii] = await Promise.all([
+          fetchCarti(),
+          fetchCategorii(),
+        ]);
 
         if (!ignore) {
           setCarti(data);
+          setCategorii(dateCategorii);
         }
       } catch (err) {
         if (!ignore) {
@@ -45,7 +51,7 @@ export default function CartiPage() {
 
   async function handleAdd(carte) {
     const creata = await createCarte(carte);
-    setCarti((prev) => [...prev, creata]);
+    setCarti((prev) => [creata, ...prev]);
   }
 
   async function handleToggleCitita(id) {
@@ -88,7 +94,7 @@ export default function CartiPage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adauga carte</h2>
-        <CarteForm onAdd={handleAdd} />
+        <CarteForm categorii={categorii} onSubmit={handleAdd} />
       </section>
 
       <section className="panel">

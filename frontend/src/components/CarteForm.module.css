@@ -61,3 +61,17 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* Etapa 10: bifa pentru starea cartii, folosita numai la editare. */
+.form .checkbox {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.checkbox input {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    accent-color: var(--accent);
+}

@@ -48,6 +48,10 @@ export default function CarteCard({ carte, onToggle, onDelete }) {
           <span className={clasaBadge}>
             {ETICHETE_FORMAT[carte.format]}
           </span>
+
+          {carte.categorie_nume && (
+            <span className={styles.categorie}>{carte.categorie_nume}</span>
+          )}
         </div>
       </div>
 

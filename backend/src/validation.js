@@ -40,6 +40,16 @@ export function valideazaCarte(body, { partial = false } = {}) {
     date.read = false;
   }
 
+  if (!partial || body.categorie_id !== undefined) {
+    const categorieId = body.categorie_id ?? null;
+
+    if (categorieId !== null && (!Number.isSafeInteger(categorieId) || categorieId <= 0)) {
+      erori.push("categorie_id trebuie sa fie un id valid sau null");
+    } else {
+      date.categorie_id = categorieId;
+    }
+  }
+
   return { erori, date };
 }
 

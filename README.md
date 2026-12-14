@@ -40,34 +40,65 @@ moved into the main component; the list is still printed raw.
 
 ## How to run
 
-From the repository root, use two separate terminals. Tested with Node.js 24 and npm 11.
+Use Docker Desktop with Linux containers, Node.js 24 and npm 11. Run the following
+commands from the repository root in PowerShell.
+
+First-time database configuration:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item backend/.env.example backend/.env
+```
+
+Change the example passwords in the local `.env` files. Keep `DB_USER`,
+`DB_PASSWORD`, `DB_NAME` and `DB_PORT` identical in both files. Local `.env` files
+are ignored by Git. Keep the default database name `biblioteca_virtuala`, which is
+also used by `database/schema.sql`. The application connects as `biblioteca`, not root.
+If the local files already exist, reuse them instead of copying over them.
+
+Start the database from the repository root:
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+Wait until the database is `healthy`, then open two separate terminals.
 
 Terminal 1 (Express API, port 3001):
 
-```bash
+```powershell
 cd backend
-npm install
+npm ci
 npm run dev
 ```
 
 Terminal 2 (React frontend, port 5173):
 
-```bash
+```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Stop any old json-server process using port 3001 first.
-`npm start` in `backend/` starts the same API without watch mode. With the committed
-lockfiles, `npm ci` can be used instead of `npm install` in both folders.
-
-Backend settings are documented in `backend/.env.example`: `PORT=3001` and
-`CORS_ORIGIN=http://localhost:5173`. Set environment variables in the terminal to
-override the defaults; `.env` is not loaded automatically. The frontend API URL is
-configured through `VITE_API_URL` in `frontend/.env.example`.
+Open http://localhost:5173. Stop any previous backend using port 3001 first.
+`npm start` in `backend/` starts the same API without watch mode. Backend `.env`
+is loaded by dotenv from the working directory, so start the API from `backend/`.
+The frontend API URL is documented in `frontend/.env.example`.
 
 Use `localhost:5173`, since `127.0.0.1:5173` is a different origin for CORS.
+
+Database commands (from the repository root):
+
+```powershell
+docker compose down       # stops the container and preserves the data
+docker compose up -d      # recreates the container using the same volume
+docker compose down -v    # deletes this project's database volume and all its data
+docker compose up -d      # initializes a fresh volume using database/schema.sql
+```
+
+`schema.sql` runs only on an empty volume. Editing the SQL file and restarting the
+container does not change an existing database. Reset only when its data can be discarded.
 
 ## Stage 4: React components
 
@@ -178,6 +209,9 @@ The application now uses React Router for navigation and CSS Modules for compone
 
 ## Stage 9: own backend
 
+Historical stage: the in-memory behavior below describes Stage 9. Since Stage 10,
+books are stored in MariaDB and survive backend and container restarts.
+
 json-server has been replaced by an Express 5 API in `backend/`. Data is kept in
 memory and resets to the three sample books whenever the backend restarts.
 Refreshing the frontend keeps changes while the same backend process is running.
@@ -278,6 +312,91 @@ vulnerabilities (three moderate, one critical), and the browser requests a missi
 `favicon.ico` (404). The intentional missing-book test also logs its expected API
 404. No JavaScript exceptions or CORS errors occurred in the browser checks.
 
+## Stage 10: MariaDB and full CRUD
+
+MariaDB 11.4 runs in Docker. Data is stored in `users`, `categorii` and `carti`,
+with primary keys, foreign keys, an ENUM matching the existing book formats and a
+BOOLEAN reading status. The existing fields `title`, `read` and `format` are preserved.
+The relation is stored as `categorie_id`; categories are `fictiune`, `stiinta` and `biografie`.
+
+The schema seeds the three original books and `Baltagul` without a category, plus
+one demo user. User deletion cascades to books; category deletion sets the relation
+to NULL. Authentication is not implemented in this stage.
+
+Implemented features:
+
+- A named Docker volume stores MariaDB data between restarts.
+- mysql2 provides a reusable connection pool; dotenv loads backend configuration.
+- The backend checks `SELECT 1` before listening and exits clearly if the DB is unavailable.
+- All client values use SQL placeholders; dynamic PATCH column names come only from validation.
+- A LEFT JOIN returns `categorie_nume` for lists, details and POST/PATCH responses.
+- `read` is converted from MariaDB's 0/1 into a JSON boolean.
+- Queries use demo user ID 1; incoming `id` and `user_id` cannot change ownership.
+- The list is ordered by unread books first, then creation date and ID descending.
+- `GET /categorii` supplies the category select; null means no category.
+- Nonexistent category foreign keys produce 400 and `Categoria nu exista`.
+- Empty PATCH updates return 400 and `Nimic de actualizat`.
+- The same `CarteForm` is used for adding and editing; its original title/format
+  fields and test IDs are preserved. New IDs are `form-categorie_id` and `form-read`.
+- Book cards display the category beside the format badge.
+- The details page shows category and creation time, edits through PATCH, supports
+  cancellation and deletes after confirmation before returning to the list.
+- Detail action IDs are `detail-edit` and `detail-delete`.
+- `tw.json` preserves the existing field names and adds the category sample and route.
+
+### Stage 10 API checks
+
+Use the PowerShell JSON-pipe syntax from Stage 9. Categories and a JOIN response:
+
+```powershell
+curl.exe -s http://localhost:3001/categorii
+'{"title":"Test Etapa 10","format":"fizica","categorie_id":1}' | curl.exe -s -w " => %{http_code}\n" -X POST http://localhost:3001/carti -H "Content-Type: application/json" --data-binary '@-'
+```
+
+The new book response must have a numeric `categorie_id`, `categorie_nume: "fictiune"`,
+boolean `read`, and `created_at`. Use its returned ID for GET/PATCH/DELETE checks;
+MariaDB may consume IDs even when an insert fails validation of a foreign key.
+
+```powershell
+'{"title":"Categorie invalida","categorie_id":99999}' | curl.exe -s -w " => %{http_code}\n" -X POST http://localhost:3001/carti -H "Content-Type: application/json" --data-binary '@-'
+curl.exe -s -w " => %{http_code}\n" 'http://localhost:3001/carti/1%20OR%201=1'
+```
+
+Both must return 400. SQL-looking titles containing quotes, semicolons and
+`DROP TABLE` must be returned intact as data, and the books table must remain available.
+
+For persistence, add a temporary book, restart Node, and GET the same ID. Then
+run `docker compose down` and `docker compose up -d` and GET it again. Delete the
+temporary book after checking. For a reset check, use only disposable test data:
+`docker compose down -v` and `docker compose up -d` must restore the four seed books.
+
+### Stage 10 verification
+
+- [x] Frontend lint and production build pass with the existing UI styles preserved.
+- [x] 31 validation/startup checks pass without requiring a database.
+- [x] Local `.env` files are ignored; backend configuration uses a dedicated non-root user.
+- [x] 7 live database checks: three tables, primary/foreign keys, CASCADE/SET NULL
+  behavior, ENUM/BOOLEAN types, dedicated account and the expected seed data.
+- [x] 99 HTTP checks using curl against MariaDB: CRUD, JOIN category names, all formats,
+  null/invalid/missing categories, validation, whitelist, SQL-looking titles, Unicode and CORS.
+- [x] 12 Chrome scenarios against the production frontend: add, edit, cancel, toggle,
+  remove category, delete with confirmation, list delete, reload, counters, navigation,
+  details, Not Found and light/dark theme.
+- [x] Book data remained identical after restarting Node and recreating the container;
+  verified through both API responses and browser reloads.
+- [x] `docker compose down -v` / `up -d` removed the disposable test book and restored
+  seed IDs 1-4 and all three categories. The API reconnected without a restart.
+- [x] Backend `npm ci` and `npm start` pass with a healthy MariaDB container.
+- [x] Screenshots of category labels, editing and both themes inspected; no CORS or
+  JavaScript errors during normal use. The pre-existing favicon 404 remains unchanged.
+- [ ] S10-R9: publish the Stage 10 commits on GitHub (manual step reserved for the owner).
+
+Docker Desktop was installed and started by the project owner. S10-R1 through
+S10-R8 are verified locally; S10-R9 is intentionally pending manual publication.
+AI assistance is recorded in [ai-log/etapa-10.md](ai-log/etapa-10.md).
+The test database was initialized specifically for this stage; the reset was run
+only after confirming it contained seed rows and the disposable test book.
+
 ## Status
 
 - [x] Stage 1: static mockup
@@ -290,4 +409,6 @@ vulnerabilities (three moderate, one critical), and the browser requests a missi
 - [x] Stage 8: Routing and component styling
 - [x] Stage 9: own backend with Express (implemented and tested locally)
 - [ ] Stage 9: publish commits on GitHub (owner)
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD (implemented and tested locally)
+- [ ] Stage 10: publish commits on GitHub (owner)
+- [ ] Stage 11: authentication with JWT

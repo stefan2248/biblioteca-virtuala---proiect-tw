@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cartiRouter from "./routes/carti.js";
+import categoriiRouter from "./routes/categorii.js";
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/carti", cartiRouter);
+app.use("/categorii", categoriiRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: "Ruta nu exista" });
@@ -20,6 +22,10 @@ app.use((req, res) => {
 
 // Express recunoaste tratarea erorilor dupa cei patru parametri.
 app.use((err, req, res, next) => {
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "Categoria nu exista" });
+  }
+
   console.error(err);
   const status = err.status || 500;
   res.status(status).json({ error: status === 500 ? "Eroare interna" : err.message });

@@ -1,9 +1,10 @@
-
 {
   "resource": "carti",
   "title": "title",
   "done": "read",
   "sample": {
-    "format": "fizica"
-  }
+    "format": "fizica",
+    "categorie_id": 1
+  },
+  "categories": "categorii"
 }

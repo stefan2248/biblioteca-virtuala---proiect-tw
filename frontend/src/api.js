@@ -42,3 +42,7 @@ export function deleteCarte(id) {
     method: "DELETE",
   });
 }
+
+export function fetchCategorii() {
+  return request("/categorii");
+}
