@@ -454,10 +454,28 @@ connection recovery and account/book persistence through Compose down/up.
 The existing volume and all user books were preserved. No application UI code was
 changed in Stage 12. The earlier frontend dependency audit findings remain unchanged.
 
-- [ ] S12-R1: final clean-clone startup test (next verification step).
+- [x] S12-R1: local clean clone of the implementation commit started with only the
+  unchanged .env.example and Compose up --build; no host node_modules or backend .env.
+  Both demo logins, 24 browser scenarios and persistence after down/up passed.
 - [x] S12-R2 through S12-R6: local Docker/runtime checks passed.
 - [x] S12-R7: README and [AI log](ai-log/etapa-12.md) completed.
 - [ ] S12-R8: GitHub publication, handled manually by the owner.
+
+### Stage 12 checklist
+
+S12-R1 through S12-R7 are verified locally. Links are pinned to the implementation
+commit and become available after manual publication. S12-R8 remains pending.
+
+| ID | Requirement | Where (permalink after push) | How to check |
+| --- | --- | --- | --- |
+| S12-R1 | Clean source starts all three services | [docker-compose.yml](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/003b01fe0be27220ccfe1d2449cdaac72e23f8df/docker-compose.yml#L1-L54) | Verified a clean local clone, unchanged example .env and up --build. No local Node or .env files were copied. |
+| S12-R2 | App on 8080 and authentication works | [frontend/Dockerfile](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/003b01fe0be27220ccfe1d2449cdaac72e23f8df/frontend/Dockerfile#L1-L13); [backend/Dockerfile](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/003b01fe0be27220ccfe1d2449cdaac72e23f8df/backend/Dockerfile#L1-L9) | Verified login/register and 24 browser scenarios, both on existing data and a fresh volume. |
+| S12-R3 | Detail refresh is not a server 404 | [frontend/nginx.conf](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/003b01fe0be27220ccfe1d2449cdaac72e23f8df/frontend/nginx.conf#L1-L16) | GET and browser reload on /carti/1 and a newly created detail page succeed. |
+| S12-R4 | Accounts and books survive down/up | [docker-compose.yml](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/003b01fe0be27220ccfe1d2449cdaac72e23f8df/docker-compose.yml#L1-L54) | Verified identical book data and successful login after recreation, on both volumes. |
+| S12-R5 | .env.example tracked; real .env excluded | [.env.example](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/003b01fe0be27220ccfe1d2449cdaac72e23f8df/.env.example#L1-L10); [.gitignore](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/003b01fe0be27220ccfe1d2449cdaac72e23f8df/.gitignore#L1-L3) | Git ignore and image checks passed; missing secrets are rejected. |
+| S12-R6 | Both package lockfiles are tracked | [backend/package-lock.json](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/003b01fe0be27220ccfe1d2449cdaac72e23f8df/backend/package-lock.json#L1-L1150); [frontend/package-lock.json](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/003b01fe0be27220ccfe1d2449cdaac72e23f8df/frontend/package-lock.json#L1-L2535) | Both npm ci image build steps passed in the clean clone. |
+| S12-R7 | README and AI log completed | [ai-log/etapa-12.md](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/blob/003b01fe0be27220ccfe1d2449cdaac72e23f8df/ai-log/etapa-12.md#L1-L25) | Read Stage 12; this checklist records the subsequent successful clean-clone check. |
+| S12-R8 | Stage 12 published | [local implementation commit](https://github.com/stefan2248/biblioteca-virtuala---proiect-tw/commit/003b01fe0be27220ccfe1d2449cdaac72e23f8df) | Pending manual publication by the owner. |
 
 ## Status
 
@@ -475,5 +493,6 @@ changed in Stage 12. The earlier frontend dependency audit findings remain uncha
 - [ ] Stage 10: publish commits on GitHub (owner)
 - [x] Stage 11: authentication with JWT (implemented and tested locally)
 - [ ] Stage 11: publish commits on GitHub (owner)
-- [ ] Stage 12: Docker Compose (runtime verified; clean-clone check pending)
+- [x] Stage 12: Docker Compose (implemented and tested locally)
+- [ ] Stage 12: publish commits on GitHub (owner)
 - [ ] Stage 13: final presentation

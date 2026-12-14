@@ -17,7 +17,12 @@ Codex (OpenAI)
 - Checked the non-root backend, missing/short secrets, private DB port and nginx asset cache.
 - Confirmed database retries recover after delayed startup.
 - Confirmed account/book persistence and detail refresh after Compose down/up.
-- The final clean-clone verification is pending and is not marked complete.
+- Cloned the local implementation commit into a temporary clean directory.
+- Confirmed no host node_modules, root .env or backend .env were present initially.
+- Copied the unchanged .env.example and started all three services with Compose up --build.
+- Repeated all 24 browser scenarios and confirmed the fresh demo libraries contain 3 and 2 books.
+- Confirmed fresh account/book persistence through down/up on the separate test volume.
+- Removed only the test volume and restored the original stack with existing user data.
 
 ## Notes
 AI assistance included code generation, project edits and automated checks.
