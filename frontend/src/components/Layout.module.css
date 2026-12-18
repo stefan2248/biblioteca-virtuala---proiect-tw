@@ -1,88 +1,33 @@
-
-.header {
-    background: var(--accent);
-    color: white;
-    text-align: center;
-    padding: 20px;
+.header { background: var(--card); border-bottom: 1px solid var(--border); }
+.inner { max-width: 1280px; margin: 0 auto; padding: 21px 40px; display: flex; align-items: center; gap: 48px; }
+.brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); flex-shrink: 0; }
+.logo { display: grid; place-items: center; width: 41px; height: 41px; border-radius: 12px; background: var(--text); color: var(--card); }
+.brand h1 { margin: 0; font-size: 17px; line-height: 1.2; letter-spacing: -.5px; font-weight: 750; }
+.brand h1 span { display: block; font-size: 12px; font-weight: 450; letter-spacing: .6px; color: var(--muted); margin-top: 3px; }
+.nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.link { padding: 9px 14px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; }
+.link:hover { color: var(--text); background: var(--bg); }
+.active { color: var(--text); background: var(--surface-alt); }
+.tools { margin-left: auto; display: flex; align-items: center; gap: 13px; }
+.themeButton { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; }
+.themeButton:hover { background: var(--accent-soft); }
+.user { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+.avatar { display: grid; place-items: center; background: var(--accent-soft); color: var(--link); border: 1px solid var(--border); width: 33px; height: 33px; border-radius: 50%; }
+.logout { border: 0; background: transparent; padding: 8px 0 8px 7px; color: var(--muted); font-size: 11px; cursor: pointer; }
+.logout:hover { color: var(--text); }
+.main { max-width: 1280px; min-height: calc(100vh - 211px); padding: 0 40px; margin: 32px auto 60px; }
+.footer { max-width: 1200px; margin: 0 auto; padding: 22px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; display: flex; justify-content: space-between; }
+.footer > span:first-child { font-weight: 650; color: var(--text); }
+@media (max-width: 960px) { .inner { gap: 24px; padding: 18px 28px; } .main { padding: 0 28px; } .footer { margin: 0 28px; } }
+@media (max-width: 650px) {
+  .inner { padding: 16px 20px 12px; gap: 14px; flex-wrap: wrap; }
+  .brand { gap: 8px; } .brand h1 { font-size: 15px; } .brand h1 span { font-size: 11px; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; }
+  .nav { order: 3; width: 100%; gap: 4px; padding-top: 4px; }
+  .link { padding: 8px 12px; font-size: 11px; }
+  .tools { gap: 8px; } .user > span:last-child { display: none; }
+  .themeButton { width: 32px; height: 32px; } .avatar { width: 30px; height: 30px; }
+  .logout { font-size: 10px; padding-left: 0; }
+  .main { padding: 0 20px; margin-top: 20px; margin-bottom: 36px; }
+  .footer { margin: 0 20px; font-size: 9px; }
 }
-
-.inner {
-    max-width: 1000px;
-    margin: 0 auto;
-}
-
-.inner h1 {
-    margin: 0;
-}
-
-.inner p {
-    margin: 8px 0 16px;
-}
-
-.nav {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-.link {
-    color: white;
-    text-decoration: none;
-    padding: 8px 16px;
-    border-radius: 8px;
-}
-
-.link:hover {
-    background: rgba(255, 255, 255, 0.15);
-}
-
-.active {
-    background: rgba(255, 255, 255, 0.25);
-    font-weight: 700;
-}
-
-.themeButton {
-    background: #ffffff;
-    color: #5b3fd9;
-    border: 2px solid #ffffff;
-    border-radius: 10px;
-    padding: 10px 20px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.themeButton:hover {
-    background: #ede9fe;
-    color: #4338ca;
-    border-color: #ede9fe;
-    transform: translateY(-2px);
-}
-
-.main {
-    max-width: 1000px;
-    margin: 24px auto;
-    padding: 0 16px;
-    min-height: 60vh;
-}
-
-.footer {
-    text-align: center;
-    color: var(--muted);
-    padding: 20px;
-}
-
-/* Etapa 11: utilizatorul curent si iesirea din cont. */
-.user { padding: 0 8px; font-weight: 600; align-self: center; }
-.logout {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    color: #fff;
-    border-radius: 8px;
-    padding: 5px 12px;
-    font: inherit;
-    cursor: pointer;
-}
-.logout:hover { background: rgba(255, 255, 255, 0.15); }

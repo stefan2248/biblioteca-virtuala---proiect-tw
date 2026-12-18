@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import AuthIntro from "../components/AuthIntro.jsx";
 import styles from "./AuthForm.module.css";
 
 const PAROLA_MIN = 8;
@@ -45,8 +46,12 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className={`panel ${styles.wrap}`}>
-      <h2>Cont nou</h2>
+    <div className={styles.layout}>
+      <AuthIntro />
+    <section className={styles.wrap}>
+      <span className={styles.kicker}>PRIMUL CAPITOL</span>
+      <h2>Fa-ti loc pe raft.</h2>
+      <p className={styles.description}>Creeaza un cont pentru biblioteca ta.</p>
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <label>Nume<input type="text" value={nume} onChange={(e) => setNume(e.target.value)} autoComplete="name" /></label>
         <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
@@ -57,5 +62,6 @@ export default function RegisterPage() {
       </form>
       <p className={styles.alt}>Ai deja cont? <Link to="/login">Autentifica-te</Link></p>
     </section>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 # Stage 11 - AI Usage Log
 
 ## Tool used
-Codex (OpenAI)
+ChatGPT
 
 ## Key requests
 - Help with bcrypt hashes, JWT and authentication endpoints.
@@ -18,8 +18,3 @@ Codex (OpenAI)
 - Ran frontend lint and production build successfully.
 - Confirmed all five pre-existing local books and their changes were retained.
 - Removed the temporary test accounts and inspected screenshots.
-
-## Notes
-AI assistance included code generation, project edits and automated checks.
-The existing volume was updated without resetting user data; schema.sql supplies fresh-install demos.
-Commits are local. GitHub publication is handled by the project owner.

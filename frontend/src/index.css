@@ -1,119 +1,139 @@
-
-/* Stiluri globale - Etapa 8 */
-
-* {
-    box-sizing: border-box;
-}
-
+/* Interfata Biblioteca Virtuala. */
+* { box-sizing: border-box; }
 :root {
-    --bg: #f4f5f7;
+    color-scheme: light;
+    --bg: #f3f6f4;
     --card: #ffffff;
-    --text: #1f2933;
-    --muted: #6b7280;
-    --accent: #5b3fd9;
-    --accent-dark: #4338ca;
-    --accent-soft: #ede9fe;
-    --border: #e5e7eb;
-
-    --fizica: #2563eb;
-    --digitala: #16a34a;
-    --audiobook: #ea580c;
-
-    --error-bg: #fdf2f8;
-    --error-border: #fbcfe8;
+    --surface-alt: #edf2ef;
+    --text: #203633;
+    --muted: #6d7f7a;
+    --accent: #26775f;
+    --accent-dark: #1c5e4b;
+    --accent-soft: #e0efe7;
+    --link: #286e58;
+    --border: #dce5df;
+    --focus-border: #8cb8a4;
+    --ambient: rgba(72, 131, 98, 0.03);
+    --blue-bg: #eaf0ff;
+    --blue-text: #3359a0;
+    --green-bg: #e6f4ee;
+    --green-text: #226c50;
+    --amber-bg: #fff0e3;
+    --amber-text: #995820;
+    --success: #298369;
+    --error-bg: #fff0f2;
+    --error-border: #efcdd2;
+    --danger: #b54456;
+    --shadow: 0 8px 26px rgba(27, 40, 77, 0.045);
 }
-
 body {
     margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    background: radial-gradient(ellipse at 100% 0%, var(--ambient), transparent 55%), var(--bg);
     color: var(--text);
-    line-height: 1.5;
+    line-height: 1.55;
 }
-
 :root[data-theme="dark"] {
-    --bg: #14121d;
-    --card: #1e1b2e;
-    --text: #e5e7eb;
-    --muted: #9ca3af;
-    --border: #352f4d;
-    --accent-soft: #2a2342;
-    --error-bg: #3b1d2e;
-    --error-border: #6b2a4a;
+    color-scheme: dark;
+    --bg: #101d21;
+    --card: #17272b;
+    --surface-alt: #1d3033;
+    --text: #e4efea;
+    --muted: #9aafa8;
+    --border: #2c4144;
+    --accent-soft: #24483e;
+    --link: #a0ddc0;
+    --focus-border: #598b78;
+    --ambient: rgba(72, 131, 98, 0.05);
+    --blue-bg: #1d3357;
+    --blue-text: #a9c7ff;
+    --green-bg: #163d35;
+    --green-text: #95d7bd;
+    --amber-bg: #443222;
+    --amber-text: #f3c293;
+    --success: #87ceb5;
+    --error-bg: #372535;
+    --error-border: #624050;
+    --shadow: 0 8px 26px rgba(0, 0, 0, 0.12);
 }
-
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-        --bg: #14121d;
-        --card: #1e1b2e;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #352f4d;
-        --accent-soft: #2a2342;
-        --error-bg: #3b1d2e;
-        --error-border: #6b2a4a;
+        color-scheme: dark;
+        --bg: #101d21;
+        --card: #17272b;
+        --surface-alt: #1d3033;
+        --text: #e4efea;
+        --muted: #9aafa8;
+        --border: #2c4144;
+        --accent-soft: #24483e;
+        --link: #a0ddc0;
+        --focus-border: #598b78;
+        --ambient: rgba(72, 131, 98, 0.05);
+        --blue-bg: #1d3357;
+        --blue-text: #a9c7ff;
+        --green-bg: #163d35;
+        --green-text: #95d7bd;
+        --amber-bg: #443222;
+        --amber-text: #f3c293;
+        --success: #87ceb5;
+        --error-bg: #372535;
+        --error-border: #624050;
+        --shadow: 0 8px 26px rgba(0, 0, 0, 0.12);
     }
 }
-
-/* Clase comune */
-
+button, input, select { font: inherit; }
+button { touch-action: manipulation; }
+a { color: var(--link); text-underline-offset: 3px; }
+h2 { margin: 0 0 24px; font-size: 21px; font-weight: 650; line-height: 1.3; letter-spacing: -0.5px; }
+p { margin: 0 0 16px; }
 .panel {
+    padding: 28px;
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
 }
-
 .badge {
     display: inline-block;
-    font-size: 12px;
-    border-radius: 999px;
-    color: white;
-    padding: 4px 8px;
-}
-
-.badge-fizica {
-    background: var(--fizica);
-}
-
-.badge-digitala {
-    background: var(--digitala);
-}
-
-.badge-audiobook {
-    background: var(--audiobook);
-}
-
-.info {
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+    line-height: 1.6;
     color: var(--muted);
+    vertical-align: middle;
+    background: var(--bg);
 }
-
-.error {
-    color: var(--text);
-    background: var(--error-bg);
-    border: 1px solid var(--error-border);
-    border-radius: 8px;
-    padding: 10px 12px;
-}
-
+.badge-fizica { background: var(--blue-bg); color: var(--blue-text); }
+.badge-digitala { background: var(--green-bg); color: var(--green-text); }
+.badge-audiobook { background: var(--amber-bg); color: var(--amber-text); }
+.info, .empty { color: var(--muted); }
+.empty { padding: 24px 0; }
+.error { padding: 12px 14px; border: 1px solid var(--error-border); border-radius: 9px; background: var(--error-bg); font-size: 14px; }
 .btn-danger {
-    background: transparent;
-    color: #ef4444;
-    border: 1px solid #ef4444;
+    padding: 8px 12px;
+    border: 1px solid transparent;
     border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 14px;
+    background: transparent;
+    color: #b54456;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+    transition: background 150ms, border-color 150ms;
+}
+.btn-danger:hover { background: var(--error-bg); border-color: var(--error-border); }
+:root[data-theme="dark"] .btn-danger { color: #ef9db1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-danger { color: #ef9db1; } }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+@media (max-width: 600px) {
+    body { font-size: 14px; }
+    .panel { padding: 22px 18px; border-radius: 13px; }
+    h2 { font-size: 20px; margin-bottom: 20px; }
 }
 
-.btn-danger:hover {
-    background: #ef4444;
-    color: white;
-}
-
-:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

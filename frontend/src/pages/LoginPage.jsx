@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import AuthIntro from "../components/AuthIntro.jsx";
 import styles from "./AuthForm.module.css";
 
 export default function LoginPage() {
@@ -34,8 +35,12 @@ export default function LoginPage() {
   }
 
   return (
-    <section className={`panel ${styles.wrap}`}>
-      <h2>Autentificare</h2>
+    <div className={styles.layout}>
+      <AuthIntro />
+    <section className={styles.wrap}>
+      <span className={styles.kicker}>BIBLIOTECA PERSONALA</span>
+      <h2>Inapoi printre carti.</h2>
+      <p className={styles.description}>Intra in cont si continua de unde ai ramas.</p>
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <label>
           Email
@@ -51,7 +56,8 @@ export default function LoginPage() {
         </button>
       </form>
       <p className={styles.alt}>Nu ai cont? <Link to="/register">Creeaza unul</Link></p>
-      <p className={styles.demo}>Cont demo: ana@biblioteca.local / parola123</p>
+      <p className={styles.demo}>Cont demo: stefan@biblioteca.local / parola123</p>
     </section>
+    </div>
   );
 }

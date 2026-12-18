@@ -1,0 +1,23 @@
+# Stage 9 - AI Usage Log
+
+## Tool used
+ChatGPT
+
+## Key requests
+- Help with understanding the Stage 9 requirements.
+- Assistance with implementing the Express backend and adapting the code to Biblioteca Virtuala.
+- Help with creating the five REST routes for books.
+- Guidance for server-side validation, HTTP status codes and error handling.
+- Help with configuring CORS and connecting the existing frontend.
+- Assistance with removing json-server and updating the dependencies.
+- Help with testing the API and checking the application's functionality.
+- Assistance with updating the README and verification checklist.
+
+## Verification
+- Tested all five REST operations and invalid requests using curl.
+- Tested adding, marking as read, deleting and refreshing the page.
+- Tested book details, navigation and server error messages.
+- Checked CORS and the existing light and dark themes.
+- Ran npm ci successfully in both backend and frontend.
+- Ran npm run build successfully.
+- Ran npm run lint successfully.

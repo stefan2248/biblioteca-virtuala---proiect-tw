@@ -42,8 +42,8 @@ INSERT INTO categorii (nume) VALUES ('fictiune'), ('stiinta'), ('biografie');
 
 -- Conturi demo: parola123, salvata ca hash bcrypt cu cost 10.
 INSERT INTO users (id, nume, email, parola_hash) VALUES
-  (1, 'Ana Demo', 'ana@biblioteca.local', '$2b$10$wRZnamcUuA2DaxaqhAx5vuymv2HI4hh69l3Cn6S3CCb1QbrDukYZi'),
-  (2, 'Bogdan Demo', 'bogdan@biblioteca.local', '$2b$10$wRZnamcUuA2DaxaqhAx5vuymv2HI4hh69l3Cn6S3CCb1QbrDukYZi');
+  (1, 'Stefan', 'stefan@biblioteca.local', '$2b$10$wRZnamcUuA2DaxaqhAx5vuymv2HI4hh69l3Cn6S3CCb1QbrDukYZi'),
+  (2, 'Denisa', 'denisa@biblioteca.local', '$2b$10$wRZnamcUuA2DaxaqhAx5vuymv2HI4hh69l3Cn6S3CCb1QbrDukYZi');
 
 INSERT INTO carti (user_id, categorie_id, title, `read`, format) VALUES
   (1, 1, 'Ion', FALSE, 'fizica'),

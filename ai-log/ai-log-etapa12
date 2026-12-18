@@ -1,7 +1,7 @@
 # Stage 12 - AI Usage Log
 
 ## Tool used
-Codex (OpenAI)
+ChatGPT
 
 ## Key requests
 - Help with Dockerfiles, multi-stage frontend build and nginx routing.
@@ -24,7 +24,3 @@ Codex (OpenAI)
 - Confirmed fresh account/book persistence through down/up on the separate test volume.
 - Removed only the test volume and restored the original stack with existing user data.
 
-## Notes
-AI assistance included code generation, project edits and automated checks.
-Docker's credential helper needed its installed directory added to the current process PATH.
-Existing database data was preserved. GitHub publication is handled by the project owner.

@@ -1,0 +1,17 @@
+.scene { position: relative; width: 410px; height: 300px; max-width: 100%; isolation: isolate; }
+.orbit, .orbitSmall { position: absolute; width: 350px; height: 350px; top: -25px; left: 30px; border: 1px solid #ffffff20; border-radius: 50%; transform: rotateX(56deg) rotate(-30deg); }
+.orbitSmall { width: 260px; height: 260px; left: 75px; top: 20px; border-style: dashed; transform: rotateX(30deg) rotate(-30deg); }
+.book { position: absolute; display: flex; flex-direction: column; justify-content: space-between; width: 154px; height: 216px; padding: 21px 17px 18px 24px; border-radius: 3px 9px 9px 3px; box-shadow: -2px 3px 0 #ffffff60, 10px 22px 40px #00000035; }
+.book::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; border-left: 1px solid #00000022; border-right: 1px solid #ffffff22; width: 3px; }
+.book small { font-size: 6px; letter-spacing: 1.2px; font-weight: 700; }
+.book > span { font-size: 29px; font-weight: 750; line-height: 1.05; letter-spacing: -1.3px; }
+.front { top: 34px; left: 150px; transform: rotate(12deg); color: #172e35; background: #b7edcf; }
+.front i { position: absolute; width: 71px; height: 71px; border: 1px solid #234c4266; border-radius: 50%; right: 12px; bottom: 29px; }
+.front i::after { content: ""; position: absolute; width: 71px; height: 71px; border: 1px solid #234c4266; border-radius: 50%; left: -28px; top: 0; }
+.dot { color: #14785c; }
+.back { top: 45px; left: 65px; transform: rotate(-15deg); background: #a7b9fa; color: #263a63; }
+.back > span { font-size: 23px; margin-top: 21px; }
+.back::after { content: ""; position: absolute; width: 88px; height: 88px; border: 18px solid #647cbd55; border-radius: 50%; bottom: 42px; left: 34px; }
+.star { position: absolute; right: 34px; top: 24px; color: #c5f5df; font-size: 35px; font-weight: 200; transform: rotate(15deg); }
+.caption { position: absolute; bottom: 5px; left: 78px; color: #b9c9cd; font-size: 9px; letter-spacing: .3px; }
+@media (max-width: 600px) { .scene { transform: scale(.85); transform-origin: center; margin: -20px 0; } .caption { display: none; } }
